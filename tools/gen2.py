@@ -92,6 +92,13 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:28px 0 40px;colo
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 footer a{color:var(--muted)}
 .crumb{font-size:.88rem;color:var(--muted);padding-top:22px}.crumb a{color:var(--muted)}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}.hero-ill{width:100%;height:auto;max-width:460px;justify-self:end}
+.cat-banner{display:flex;align-items:center;gap:20px;margin:34px 0 16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 22px 12px 12px}
+.cat-banner img{width:168px;height:auto;border-radius:14px;flex:none}.cat-banner h3{margin:0 0 4px;font-size:1.3rem}.cat-banner p{margin:0;color:var(--muted);font-size:.95rem}
+.grid>*{min-width:0}.card .part,.card .brandname{overflow-wrap:anywhere}
+.ph-wrap{display:flex;gap:28px;align-items:center;justify-content:space-between}.ph-ill{width:150px;height:150px;flex:none}
+@media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-ill{max-width:240px;justify-self:center;margin-top:4px}}
+@media (max-width:600px){.ph-ill{display:none}.cat-banner img{width:112px}.cat-banner{gap:14px;padding:10px 14px 10px 10px}}
 .page-head{padding:14px 0 6px}
 .page-head h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.12;letter-spacing:-.02em;margin:6px 0 12px}
 .layout{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start;padding-bottom:10px}
@@ -165,17 +172,17 @@ def index(data):
     luft = [p for p in data if p["typ"].startswith("Luft")]
     shop_items = "".join(f'<a class="prod{" hl" if hl else ""}" href="{u}"><img src="/img/{img}.jpg" alt="{e(n)}" width="600" height="600" loading="lazy"><span class="pn">{e(n)}</span><span class="ps">{e(sub)}</span><span class="pp">{e(pr)}{" <em>Spar-Paket</em>" if hl else ""}</span></a>' for n, sub, pr, hl, u, img in PRODUKTE_SHOP)
     body = f"""
-<section class="hero"><div class="wrap">
+<section class="hero"><div class="wrap hero-grid"><div>
 <h1>Der richtige Filter. <em>Zur richtigen Zeit.</em></h1>
 <p class="lead">Finde den passenden Ersatzfilter für deinen Kühlschrank oder Luftreiniger, mit Wechselintervall laut Hersteller. Und lass dich per Kalender erinnern, wenn er fällig ist.</p>
 <form class="search" id="qf" role="search"><input id="q" type="search" placeholder="Marke, Modell oder Teilenummer, z. B. Philips FY2422" aria-label="Filter suchen"><button class="btn btn-teal" type="submit">Finden</button></form>
 <div class="trust"><span>Angaben laut Hersteller</span><span>Kostenlose Kalender-Erinnerung</span><span>Kein Konto, keine Daten</span></div>
-</div></section>
+</div><img class="hero-ill" src="/img/ill/hero.svg" alt="" width="520" height="440"></div></section>
 <section><div class="wrap">
 <h2>Filter nach Gerät</h2><p class="sub">{len(data)} Ersatzfilter mit Passform, Wechselintervall und Anleitung.</p>
 <p class="empty" id="empty">Dazu haben wir noch keine Seite. Schreib uns an <a href="mailto:hallo@filterwecker.de">hallo@filterwecker.de</a>, dann ergänzen wir den Filter.</p>
-<div class="cat" id="wasser"><div class="cat-head"><span class="cat-ico">{ICON_WASSER}</span><h3>Kühlschrank-Wasserfilter</h3></div><div class="grid">{''.join(card(p) for p in wasser)}</div></div>
-<div class="cat" id="luft"><div class="cat-head"><span class="cat-ico">{ICON_LUFT}</span><h3>Luftreiniger-Filter</h3></div><div class="grid">{''.join(card(p) for p in luft)}</div></div>
+<div class="cat" id="wasser"><div class="cat-banner"><img src="/img/ill/cat-wasser.svg" alt="" width="320" height="200" loading="lazy"><div><h3>Kühlschrank-Wasserfilter</h3><p>{len(wasser)} Wasserfilter für Kühlschränke mit Wasser- und Eisspender</p></div></div><div class="grid">{''.join(card(p) for p in wasser)}</div></div>
+<div class="cat" id="luft"><div class="cat-banner"><img src="/img/ill/cat-luft.svg" alt="" width="320" height="200" loading="lazy"><div><h3>Luftreiniger-Filter</h3><p>{len(luft)} HEPA- und Aktivkohlefilter für gängige Luftreiniger</p></div></div><div class="grid">{''.join(card(p) for p in luft)}</div></div>
 </div></section>
 <section id="so-gehts"><div class="wrap"><h2>So funktioniert's</h2><p class="sub">In einer Minute erledigt, und dann musst du nie wieder daran denken.</p>
 <div class="steps"><div class="step"><b>Filter finden</b><p>Gerät oder Teilenummer suchen und Passform prüfen.</p></div>
@@ -197,7 +204,7 @@ def filterseite(p):
     kauf = (f'<div class="block buy"><h2>Hier bekommst du ihn</h2><p>Vergleiche Preise und achte auf die genaue Teilenummer <strong>{e(p["teilenummer"])}</strong>.</p>' + ''.join(f'<a class="btn btn-sun" href="{e(s["url"])}" rel="sponsored nofollow noopener" target="_blank">{e(s["name"])}*</a>' for s in p.get("shops", [])) + '<p class="note" style="margin-top:10px;font-size:.82rem;color:var(--muted)">* Werbelink. Als Amazon-Partner verdienen wir an qualifizierten Verkäufen.</p></div>') if p.get("shops") else ""
     body = f"""
 <div class="wrap"><div class="crumb"><a href="/">Start</a> › <a href="/#{'wasser' if p['typ'].startswith('Kühl') else 'luft'}">{e(p['typ'])}</a> › {e(name)}</div>
-<div class="page-head"><span class="pill{' teal' if pruefen else ''}">{e(p['typ'])}</span><h1>{e(name)}: passender Ersatzfilter und Wechselintervall</h1><p class="lead" style="margin-bottom:8px">{e(p['kurz'])}</p></div>
+<div class="page-head ph-wrap"><div><span class="pill{' teal' if pruefen else ''}">{e(p['typ'])}</span><h1>{e(name)}: passender Ersatzfilter und Wechselintervall</h1><p class="lead" style="margin-bottom:8px">{e(p['kurz'])}</p></div><img class="ph-ill" src="/img/ill/head-{'wasser' if p['typ'].startswith('Kühl') else 'luft'}.svg" alt="" width="240" height="240"></div>
 <div class="layout"><div>
 <div class="callout"><b>Wechseln:</b> {e(p['intervall'])}</div>
 <div class="block"><h2>Passt in diese Geräte</h2><ul>{geraete}</ul></div>
