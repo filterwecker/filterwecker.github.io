@@ -158,7 +158,7 @@ def page(title, desc, body, slug, extra=""):
 <header class="top"><div class="wrap"><a class="brand" href="/">{LOGO}Filterwecker</a><nav class="nav"><a href="/#wasser">Wasserfilter</a><a href="/#luft">Luftreiniger</a><a href="/#so-gehts">So geht's</a><a href="/#vorlagen">Vorlagen</a></nav></div></header>
 <main>{body}</main>
 <footer><div class="wrap"><div><strong style="color:var(--ink)">Filterwecker</strong><br>Ersatzfilter finden. Wechsel nie mehr vergessen.</div><div><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a><br><small>Mit * markierte Links sind Werbelinks. Kaufst du darüber, erhalten wir eine Provision, der Preis für dich bleibt gleich. Als Amazon-Partner verdienen wir an qualifizierten Verkäufen. Markennamen dienen nur der Beschreibung der Passform.</small></div></div></footer>
-{extra}</body></html>"""
+{extra}<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "be6077568eab44408e465a06b8785325"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
 
 def card(p):
     m, pruefen = MONATE[p["slug"]]
