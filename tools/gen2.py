@@ -16,7 +16,7 @@ MONATE = {
     "bosch-ultraclarity-pro-11032518": (6, False), "xiaomi-smart-air-purifier-4-filter": (6, False),
     "xiaomi-smart-air-purifier-4-lite-filter": (6, False), "xiaomi-smart-air-purifier-4-pro-filter": (6, False),
     "xiaomi-smart-air-purifier-4-compact-filter": (6, False), "dyson-hepa-965432-01": (12, False),
-    "liebherr-wasserfilter": (6, False), "winix-filter-a": (12, False), "coway-ap-1512hh-filterset": (12, False),
+    "liebherr-wasserfilter": (6, False), "winix-filter-a": (6, True), "coway-ap-1512hh-filterset": (12, False),
     "siemens-ultraclarity-11034151": (6, False), "dyson-970341-01": (12, True),
 }
 def badge(slug):
@@ -32,6 +32,11 @@ PRODUKTE_SHOP = [
     ("Zählerstand-Tracker", "Strom, Gas, Wasser", "2,49 €", False, "https://payhip.com/b/uLalb", "zaehler"),
 ]
 SHOP = "https://payhip.com/filterwecker"
+HUBS = {
+    "wasser": ("kuehlschrank-wasserfilter-wechseln", "Kühlschrank-Wasserfilter wechseln: alle Intervalle im Überblick", "Kühlschrank-Wasserfilter"),
+    "luft": ("luftreiniger-filter-wechseln", "Luftreiniger-Filter wechseln: alle Intervalle im Überblick", "Luftreiniger-Filter"),
+}
+def katvon(p): return "wasser" if p["typ"].startswith("Kühl") else "luft"
 
 LOGO = """<svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="14" fill="var(--teal)"/><path d="M20 12c-4 5-6.5 8.4-6.5 11.2a6.5 6.5 0 0 0 13 0C26.5 20.4 24 17 20 12z" fill="#fff"/><path d="M20 19v5l3 2" stroke="var(--teal)" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M8.5 9.5l4 3M31.5 9.5l-4 3" stroke="var(--teal)" stroke-width="2.6" stroke-linecap="round"/></svg>"""
 
@@ -130,6 +135,14 @@ details ul{padding-left:18px;word-break:break-all}
 .mini-shop img{width:72px;height:72px;border-radius:10px}
 .empty{display:none;color:var(--muted);padding:12px 0}
 @media (max-width:960px){.prods{grid-template-columns:repeat(2,1fr)}.prods .hl{grid-column:1/-1}}
+.tbl{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.tr{display:grid;grid-template-columns:1.1fr 1fr 2.2fr;gap:14px;padding:14px 20px;border-top:1px solid var(--line);align-items:start;text-decoration:none;color:var(--ink)}
+.tr:first-child{border-top:0}.tr.th{background:var(--teal-2);font-weight:700;font-size:.85rem;color:var(--teal);text-transform:uppercase;letter-spacing:.05em}
+a.tr:hover{background:#fbfaf7}.tr .m{font-weight:700;line-height:1.3}.tr .m small{display:block;font-weight:600;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+.tr .h{color:var(--muted);font-size:.92rem;line-height:1.5}.tr .pill{margin-top:0}
+.hub-link{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px dashed #cfd9d9;border-radius:var(--r);padding:14px 20px;margin-bottom:16px;text-decoration:none;color:var(--ink)}
+.hub-link b{color:var(--teal)}.cat-more{margin:12px 0 0;font-size:.95rem}
+@media (max-width:640px){.tr{grid-template-columns:1fr auto}.tr .h{grid-column:1/-1}.tr.th{display:none}}
 @media (max-width:860px){.layout{grid-template-columns:1fr}.facts{position:static;order:-1}.shop{grid-template-columns:1fr;padding:26px}.nav{display:none}.hero{padding:40px 0 28px}}
 """
 
@@ -152,12 +165,15 @@ document.getElementById('empty').style.display=n?'none':'block'});
 document.getElementById('qf').addEventListener('submit',function(ev){ev.preventDefault();var f=document.querySelector('.card[data-k]:not([style*="none"])');if(f)location.href=f.href})})();
 </script>"""
 
+FUSS_WERBUNG = "Mit * markierte Links sind Werbelinks. Kaufst du darüber, erhalten wir eine Provision, der Preis für dich bleibt gleich. Als Amazon-Partner verdienen wir an qualifizierten Verkäufen. Markennamen dienen nur der Beschreibung der Passform."
+FUSS_OHNE = "Diese Seite enthält keine Werbelinks. Auf den Filterseiten sind Werbelinks mit * gekennzeichnet; als Amazon-Partner verdienen wir an qualifizierten Verkäufen. Markennamen dienen nur der Beschreibung der Passform."
+
 def page(title, desc, body, slug, extra=""):
     canon = f"https://filterwecker.de/{slug}"
-    return f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{canon}"><meta property="og:type" content="website"><meta property="og:image" content="https://filterwecker.de/img/og.jpg"><meta property="og:locale" content="de_DE"><meta name="p:domain_verify" content="8929e760280973e5d20b1838e9dff5ba"><meta name="theme-color" content="#0f5b66"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>{CSS}</style></head><body>
+    return f"""<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{canon}"><meta property="og:type" content="website"><meta property="og:image" content="https://filterwecker.de/img/og.jpg"><meta property="og:locale" content="de_DE"><meta name="p:domain_verify" content="8929e760280973e5d20b1838e9dff5ba"><meta name="theme-color" content="#0f5b66"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/fw.css?v=1"></head><body>
 <header class="top"><div class="wrap"><a class="brand" href="/">{LOGO}Filterwecker</a><nav class="nav"><a href="/#wasser">Wasserfilter</a><a href="/#luft">Luftreiniger</a><a href="/#so-gehts">So geht's</a><a href="/#vorlagen">Vorlagen</a></nav></div></header>
 <main>{body}</main>
-<footer><div class="wrap"><div><strong style="color:var(--ink)">Filterwecker</strong><br>Ersatzfilter finden. Wechsel nie mehr vergessen.</div><div><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a><br><small>Mit * markierte Links sind Werbelinks. Kaufst du darüber, erhalten wir eine Provision, der Preis für dich bleibt gleich. Als Amazon-Partner verdienen wir an qualifizierten Verkäufen. Markennamen dienen nur der Beschreibung der Passform.</small></div></div></footer>
+<footer><div class="wrap"><div><strong style="color:var(--ink)">Filterwecker</strong><br>Ersatzfilter finden. Wechsel nie mehr vergessen.</div><div><a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a><br><small>{FUSS_WERBUNG if 'rel="sponsored' in body else FUSS_OHNE}</small></div></div></footer>
 {extra}<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "be6077568eab44408e465a06b8785325"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
 
 def card(p):
@@ -181,8 +197,8 @@ def index(data):
 <section><div class="wrap">
 <h2>Filter nach Gerät</h2><p class="sub">{len(data)} Ersatzfilter mit Passform, Wechselintervall und Anleitung.</p>
 <p class="empty" id="empty">Dazu haben wir noch keine Seite. Schreib uns an <a href="mailto:hallo@filterwecker.de">hallo@filterwecker.de</a>, dann ergänzen wir den Filter.</p>
-<div class="cat" id="wasser"><div class="cat-banner"><img src="/img/ill/cat-wasser.svg" alt="" width="320" height="200" loading="lazy"><div><h3>Kühlschrank-Wasserfilter</h3><p>{len(wasser)} Wasserfilter für Kühlschränke mit Wasser- und Eisspender</p></div></div><div class="grid">{''.join(card(p) for p in wasser)}</div></div>
-<div class="cat" id="luft"><div class="cat-banner"><img src="/img/ill/cat-luft.svg" alt="" width="320" height="200" loading="lazy"><div><h3>Luftreiniger-Filter</h3><p>{len(luft)} HEPA- und Aktivkohlefilter für gängige Luftreiniger</p></div></div><div class="grid">{''.join(card(p) for p in luft)}</div></div>
+<div class="cat" id="wasser"><div class="cat-banner"><img src="/img/ill/cat-wasser.svg" alt="" width="320" height="200" loading="lazy"><div><h3>Kühlschrank-Wasserfilter</h3><p>{len(wasser)} Wasserfilter für Kühlschränke mit Wasser- und Eisspender</p></div></div><div class="grid">{''.join(card(p) for p in wasser)}</div><p class="cat-more"><a href="/{HUBS['wasser'][0]}.html">Alle Wasserfilter-Intervalle als Tabelle →</a></p></div>
+<div class="cat" id="luft"><div class="cat-banner"><img src="/img/ill/cat-luft.svg" alt="" width="320" height="200" loading="lazy"><div><h3>Luftreiniger-Filter</h3><p>{len(luft)} HEPA- und Aktivkohlefilter für gängige Luftreiniger</p></div></div><div class="grid">{''.join(card(p) for p in luft)}</div><p class="cat-more"><a href="/{HUBS['luft'][0]}.html">Alle Luftreiniger-Intervalle als Tabelle →</a></p></div>
 </div></section>
 <section id="so-gehts"><div class="wrap"><h2>So funktioniert's</h2><p class="sub">In einer Minute erledigt, und dann musst du nie wieder daran denken.</p>
 <div class="steps"><div class="step"><b>Filter finden</b><p>Gerät oder Teilenummer suchen und Passform prüfen.</p></div>
@@ -212,6 +228,7 @@ def filterseite(p):
 <div class="block"><h2>Original oder kompatibel?</h2><p>{e(p.get('original_vs_kompatibel',''))}</p>{('<ul style="margin-top:10px">'+alt+'</ul>') if alt else ''}</div>
 <div class="block"><h2>So wechselst du den Filter</h2><p>{e(p.get('anleitung',''))}</p></div>
 <div class="mini-shop"><img src="/img/tracker.jpg" alt="Filterwechsel-Tracker" width="72" height="72" loading="lazy"><p style="flex:1;min-width:200px"><strong>Alle Filter im Blick:</strong> Filterwechsel-Tracker zum Ausdrucken, Tabelle A4 und Karten A6. Sofort als PDF, 2,49 €.</p><a class="btn btn-ghost" href="https://payhip.com/b/WuLfC">Ansehen</a></div>
+<a class="hub-link" href="/{HUBS[katvon(p)][0]}.html"><span>Mehrere Geräte im Haushalt?</span><b>Alle {e(HUBS[katvon(p)][2])} mit Wechselintervall →</b></a>
 <details><summary>Quellen und Stand</summary><ul>{quellen}</ul><p>Stand: {e(p['stand'])}. Markennamen nur zur Beschreibung der Passform, keine Verbindung zum Hersteller.</p></details>
 </div>
 <aside class="facts"><div style="color:var(--muted);font-size:.9rem">Nächster Wechsel</div><div class="big">{badge(p['slug'])}</div>
@@ -228,6 +245,34 @@ def filterseite(p):
         {"@type":"ListItem","position":3,"name":name,"item":f"https://filterwecker.de/{p['slug']}.html"}]}, ensure_ascii=False)
     return page(f"{name} Ersatzfilter: Passform und Wechselintervall | Filterwecker", p["kurz"][:155], body, p["slug"] + ".html", JS + f'<script type="application/ld+json">{ld}</script>')
 
+def uebersicht(data, kat):
+    slug, h1, label = HUBS[kat]
+    ps = sorted([p for p in data if katvon(p) == kat], key=lambda p: (p["marke"], p["teilenummer"]))
+    fest = [p for p in ps if not MONATE[p["slug"]][1]]
+    anz = [p for p in ps if MONATE[p["slug"]][1]]
+    rows = "".join(f'<a class="tr" href="/{e(p["slug"])}.html"><span class="m"><small>{e(p["marke"])}</small>{e(p["teilenummer"])}{(\'<small style="text-transform:none;letter-spacing:0">\'+e(p["teil_hinweis"])+\'</small>\') if p.get("teil_hinweis") else ""}</span><span><span class="pill{" teal" if MONATE[p["slug"]][1] else ""}">{badge(p["slug"])}</span></span><span class="h">{e(p["intervall"])}</span></a>' for p in ps)
+    marken = sorted(set(p["marke"] for p in ps))
+    intro = ("Wie oft der Wasserfilter im Kühlschrank gewechselt werden muss, legt jeder Hersteller selbst fest. Manche nennen feste Monate, andere richten sich nach der Filteranzeige oder der Literleistung." if kat == "wasser"
+             else "Wie oft der Filter im Luftreiniger gewechselt werden muss, hängt vom Gerät ab. Die Hersteller nennen Richtwerte in Monaten, viele Geräte melden den Wechsel zusätzlich über eine Filteranzeige.")
+    andere = "luft" if kat == "wasser" else "wasser"
+    body = f"""
+<div class="wrap"><div class="crumb"><a href="/">Start</a> › <a href="/#{kat}">{e(label)}</a> › Wechselintervalle</div>
+<div class="page-head ph-wrap"><div><span class="pill teal">{len(ps)} Filter · {len(marken)} Marken</span><h1>{e(h1)}</h1><p class="lead" style="margin-bottom:8px">{e(intro)} Hier stehen die Angaben für alle {e(label)} auf Filterwecker, jeweils mit Quelle auf der Filterseite.</p></div><img class="ph-ill" src="/img/ill/head-{kat}.svg" alt="" width="240" height="240"></div>
+<div class="callout"><b>Kurz gesagt:</b> {len(fest)} der {len(ps)} Filter haben laut Hersteller ein festes Intervall{(", bei " + str(len(anz)) + " gibt die Anzeige am Gerät den Takt vor") if anz else ""}. Tipp: Auf jeder Filterseite trägst du den nächsten Wechsel mit einem Klick in deinen Kalender ein.</div>
+<div class="tbl"><div class="tr th"><span>Filter</span><span>Intervall</span><span>Angabe des Herstellers</span></div>{rows}</div>
+<div class="mini-shop"><img src="/img/tracker.jpg" alt="Filterwechsel-Tracker" width="72" height="72" loading="lazy"><p style="flex:1;min-width:200px"><strong>Mehrere Filter im Haushalt?</strong> Mit dem Filterwechsel-Tracker zum Ausdrucken hast du alle Termine auf einem Blatt. Tabelle A4 und Karten A6, sofort als PDF, 2,49 €.</p><a class="btn btn-ghost" href="https://payhip.com/b/WuLfC">Ansehen</a></div>
+<div class="block"><h2>So nutzt du die Übersicht</h2><ul><li>Teilenummer am alten Filter oder im Handbuch des Geräts ablesen.</li><li>In der Tabelle auf den Filter tippen: Dort stehen passende Geräte, Hinweise zu Original und Nachbau sowie die Quelle des Herstellers.</li><li>Auf der Filterseite die Kalender-Erinnerung setzen, dann meldet sich dein Kalender, wenn der Wechsel fällig ist.</li></ul></div>
+<a class="hub-link" href="/{HUBS[andere][0]}.html"><span>Auch einen {"Luftreiniger" if andere == "luft" else "Kühlschrank mit Wasserspender"}?</span><b>{e(HUBS[andere][1].split(":")[0])}: Übersicht →</b></a>
+<p class="note" style="font-size:.85rem;color:var(--muted)">Angaben laut Herstellerquellen, Stand siehe jeweilige Filterseite. Markennamen dienen nur der Beschreibung der Passform, keine Verbindung zu den Herstellern.</p>
+</div>"""
+    ld = [{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":1,"name":"Start","item":"https://filterwecker.de/"},
+        {"@type":"ListItem","position":2,"name":label,"item":f"https://filterwecker.de/#{kat}"},
+        {"@type":"ListItem","position":3,"name":"Wechselintervalle","item":f"https://filterwecker.de/{slug}.html"}]},
+        {"@context":"https://schema.org","@type":"ItemList","name":h1,"itemListElement":[{"@type":"ListItem","position":i+1,"url":f"https://filterwecker.de/{p['slug']}.html","name":f"{p['marke']} {p['teilenummer']}"} for i, p in enumerate(ps)]}]
+    desc = f"Wie oft {label} wechseln? Intervalle laut Hersteller für {', '.join(marken[:6])} und mehr, mit Teilenummer und kostenloser Kalender-Erinnerung."
+    return page(f"{h1.split(':')[0]}: wie oft? Intervalle aller Modelle | Filterwecker", desc[:158], body, slug + ".html", f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
+
 def legal(slug, live_dir):
     s = open(os.path.join(live_dir, slug + ".html"), encoding="utf-8").read()
     inner = re.search(r"<main>(.*)</main>", s, re.S).group(1)
@@ -241,7 +286,10 @@ os.makedirs(OUT, exist_ok=True)
 for p in data:
     open(os.path.join(OUT, p["slug"] + ".html"), "w", encoding="utf-8").write(filterseite(p))
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(index(data))
+for kat in HUBS:
+    open(os.path.join(OUT, HUBS[kat][0] + ".html"), "w", encoding="utf-8").write(uebersicht(data, kat))
 for k in ("impressum", "datenschutz"):
     open(os.path.join(OUT, k + ".html"), "w", encoding="utf-8").write(legal(k, LIVE))
 open(os.path.join(OUT, "favicon.svg"), "w").write(FAV)
+open(os.path.join(OUT, "fw.css"), "w", encoding="utf-8").write(CSS.strip() + "\n")
 print("ok", len(data))
