@@ -250,7 +250,7 @@ def uebersicht(data, kat):
     ps = sorted([p for p in data if katvon(p) == kat], key=lambda p: (p["marke"], p["teilenummer"]))
     fest = [p for p in ps if not MONATE[p["slug"]][1]]
     anz = [p for p in ps if MONATE[p["slug"]][1]]
-    rows = "".join(f'<a class="tr" href="/{e(p["slug"])}.html"><span class="m"><small>{e(p["marke"])}</small>{e(p["teilenummer"])}{(\'<small style="text-transform:none;letter-spacing:0">\'+e(p["teil_hinweis"])+\'</small>\') if p.get("teil_hinweis") else ""}</span><span><span class="pill{" teal" if MONATE[p["slug"]][1] else ""}">{badge(p["slug"])}</span></span><span class="h">{e(p["intervall"])}</span></a>' for p in ps)
+    rows = "".join(f'<a class="tr" href="/{e(p["slug"])}.html"><span class="m"><small>{e(p["marke"])}</small>{e(p["teilenummer"])}{('<small style="text-transform:none;letter-spacing:0">'+e(p["teil_hinweis"])+'</small>') if p.get("teil_hinweis") else ""}</span><span><span class="pill{" teal" if MONATE[p["slug"]][1] else ""}">{badge(p["slug"])}</span></span><span class="h">{e(p["intervall"])}</span></a>' for p in ps)
     marken = sorted(set(p["marke"] for p in ps))
     intro = ("Wie oft der Wasserfilter im Kühlschrank gewechselt werden muss, legt jeder Hersteller selbst fest. Manche nennen feste Monate, andere richten sich nach der Filteranzeige oder der Literleistung." if kat == "wasser"
              else "Wie oft der Filter im Luftreiniger gewechselt werden muss, hängt vom Gerät ab. Die Hersteller nennen Richtwerte in Monaten, viele Geräte melden den Wechsel zusätzlich über eine Filteranzeige.")
